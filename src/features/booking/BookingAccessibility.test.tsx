@@ -66,9 +66,29 @@ describe('Booking accessibility', () => {
     const { user } = await renderApp()
     configureMockApi({ failureRate: 1 })
     await bookWithKeyboard(user)
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      /^Could not complete the booking\.$/,
+    const alert = await screen.findByText(/^Could not complete the booking\./)
+    expect(alert).toHaveAttribute('role', 'alert')
+    expect(alert).toHaveTextContent(
+      'Could not complete the booking. The server could not be reached. Please try again.',
     )
+  })
+
+  it('shows the booking error only in Malayalam when Malayalam is chosen', async () => {
+    const { user } = await renderApp()
+    await user.click(screen.getByRole('button', { name: 'മലയാളം' }))
+    await user.click(screen.getByRole('button', { name: `${formatTime(NOON, 'ml')}, 10 ബാക്കി` }))
+    await user.type(screen.getByLabelText('പൂർണ്ണ നാമം'), 'Anil Kumar')
+    await user.type(screen.getByLabelText('മൊബൈൽ നമ്പർ'), '9876543210')
+    configureMockApi({ failureRate: 1 })
+    const submit = screen
+      .getAllByRole('button', { name: 'ബുക്ക് ചെയ്യുക' })
+      .find((button) => button.getAttribute('type') === 'submit')
+    await user.click(submit as HTMLElement)
+    const alert = await screen.findByText(/^ബുക്കിംഗ് പൂർത്തിയാക്കാനായില്ല\./)
+    expect(alert).toHaveTextContent(
+      'ബുക്കിംഗ് പൂർത്തിയാക്കാനായില്ല. സെർവറിൽ എത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
+    )
+    expect(alert.textContent).not.toMatch(/[A-Za-z]/)
   })
 
   it('finds every booking field by its label', async () => {
