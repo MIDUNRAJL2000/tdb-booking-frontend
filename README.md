@@ -57,7 +57,9 @@ src/
 
 ### P2: Shareable filters
 
-In progress.
+- Approach: `useSelection` reads `?temple=<id>&date=YYYY-MM-DD` with `useSearchParams`. A user change pushes a history entry, so Back restores the previous selection; slots load through the `['slots', templeId, date]` query key, so a late response for an older selection never replaces the current one.
+- Edge cases: an unknown temple falls back to the first temple and a malformed or out-of-range date (outside today to today + 6 in IST) falls back to today, both with replace so history stays clean; missing params are filled in the same way; the selected slot is cleared whenever the selection changes, including on Back.
+- Libraries: none new (react-router was already in use).
 
 ### P3: Safe submit
 

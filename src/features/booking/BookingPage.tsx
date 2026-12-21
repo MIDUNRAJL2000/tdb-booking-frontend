@@ -5,28 +5,26 @@ import { Card } from '../../components/Card'
 import { ErrorState } from '../../components/ErrorState'
 import { Skeleton } from '../../components/Skeleton'
 import { useLocale } from '../../i18n/useLocale'
-import { todayIst } from '../../lib/format'
 import { BookingForm } from './BookingForm'
 import { SlotList } from './SlotList'
 import { TempleDatePicker } from './TempleDatePicker'
+import { useSelection } from './useSelection'
 
 export function BookingPage() {
   const { t } = useLocale()
   const temples = useTemples()
-  const [chosenTempleId, setChosenTempleId] = useState<string>()
-  const [date, setDate] = useState(() => todayIst())
+  const { templeId, date, select } = useSelection(temples.data)
+  const selectionKey = `${templeId}|${date}`
+  const [shownSelectionKey, setShownSelectionKey] = useState(selectionKey)
   const [selectedSlotId, setSelectedSlotId] = useState<string>()
   const [booking, setBooking] = useState<Booking>()
-  const templeId = chosenTempleId ?? temples.data?.[0]?.id
   const slots = useSlots(templeId, date)
-  const selectedSlot = slots.data?.find((slot) => slot.id === selectedSlotId)
-
-  function changeSelection(nextTempleId: string, nextDate: string) {
-    setChosenTempleId(nextTempleId)
-    setDate(nextDate)
+  if (shownSelectionKey !== selectionKey) {
+    setShownSelectionKey(selectionKey)
     setSelectedSlotId(undefined)
     setBooking(undefined)
   }
+  const selectedSlot = slots.data?.find((slot) => slot.id === selectedSlotId)
 
   function selectSlot(slotId: string) {
     setSelectedSlotId(slotId)
@@ -50,8 +48,8 @@ export function BookingPage() {
             temples={temples.data}
             templeId={templeId}
             date={date}
-            onTempleChange={(next) => changeSelection(next, date)}
-            onDateChange={(next) => changeSelection(templeId, next)}
+            onTempleChange={(next) => select(next, date)}
+            onDateChange={(next) => select(templeId, next)}
           />
         )}
       </Card>
