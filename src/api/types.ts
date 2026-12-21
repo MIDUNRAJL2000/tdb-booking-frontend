@@ -14,7 +14,7 @@ export type CreateBookingRequest = {
   name: string
   phone: string
   tickets: number
-  idempotencyKey?: string
+  idempotencyKey: string
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'

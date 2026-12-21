@@ -110,7 +110,13 @@ describe('BookingPage', () => {
 
   it('shows the error and refreshes slots when the slot fills before submit', async () => {
     const { user } = await openNoonSlot()
-    await createBooking({ slotId: NOON_SLOT, name: 'Other', phone: '9000000000', tickets: 10 })
+    await createBooking({
+      slotId: NOON_SLOT,
+      name: 'Other',
+      phone: '9000000000',
+      tickets: 10,
+      idempotencyKey: 'other-device',
+    })
     await fillForm(user, { name: 'Anil Kumar', phone: '9876543210', tickets: '3' })
     await user.click(screen.getByRole('button', { name: 'Book' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('This slot is full.')

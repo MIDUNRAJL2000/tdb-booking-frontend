@@ -146,7 +146,7 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
 
 function commitBooking(request: CreateBookingRequest): Booking {
   const { idempotencyKey } = request
-  const existing = idempotencyKey ? store.idempotency.get(idempotencyKey) : undefined
+  const existing = store.idempotency.get(idempotencyKey)
   if (existing) {
     if (existing.fingerprint !== fingerprint(request)) {
       throw new ApiError(
@@ -181,9 +181,7 @@ function commitBooking(request: CreateBookingRequest): Booking {
   }
   store.nextBookingNumber += 1
   store.bookings.push(booking)
-  if (idempotencyKey) {
-    store.idempotency.set(idempotencyKey, { fingerprint: fingerprint(request), booking })
-  }
+  store.idempotency.set(idempotencyKey, { fingerprint: fingerprint(request), booking })
   return structuredClone(booking)
 }
 
