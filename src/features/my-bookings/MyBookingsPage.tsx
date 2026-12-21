@@ -14,6 +14,7 @@ export function MyBookingsPage() {
     <Card title={t.myBookingsTitle}>
       <div className="flex flex-col gap-5">
         <PhoneLookupForm
+          key={rawPhone}
           initialPhone={rawPhone}
           onLookup={(next) => setSearchParams({ phone: next })}
         />
