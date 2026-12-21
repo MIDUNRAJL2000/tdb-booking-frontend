@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { type FormEvent, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useCreateBooking } from '../../api/booking'
@@ -47,12 +48,40 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
     defaultValues: { name: '', phone: '', tickets: 1 },
   })
 
-  const submit = handleSubmit((values) =>
-    createBooking.mutate({ slotId: slot.id, ...values }, { onSuccess: onBooked }),
-  )
+  const idempotencyKey = useRef<string | null>(null)
+  const inFlight = useRef(false)
+
+  function book(values: BookingValues) {
+    if (inFlight.current) return
+    inFlight.current = true
+    idempotencyKey.current ??= crypto.randomUUID()
+    createBooking.mutate(
+      { slotId: slot.id, ...values, idempotencyKey: idempotencyKey.current },
+      {
+        onSuccess: (booking) => {
+          idempotencyKey.current = null
+          onBooked(booking)
+        },
+        onSettled: () => {
+          inFlight.current = false
+        },
+      },
+    )
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    void handleSubmit(book)(event)
+  }
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+    <form
+      noValidate
+      onSubmit={submit}
+      onChange={() => {
+        idempotencyKey.current = null
+      }}
+      className="flex flex-col gap-4"
+    >
       <h3 className="text-lg font-semibold">{formatTime(slot.startsAt, locale)}</h3>
       <Field label={t.nameLabel} error={errors.name && t.nameRequired}>
         {(props) => (
@@ -89,6 +118,7 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
           {t.bookingError} {createBooking.error.message}
         </p>
       )}
+      <output className="sr-only">{createBooking.isPending ? t.booking : ''}</output>
       <Button type="submit" pending={createBooking.isPending} disabled={unavailable}>
         {createBooking.isPending ? t.booking : t.bookButton}
       </Button>

@@ -63,7 +63,9 @@ src/
 
 ### P3: Safe submit
 
-In progress.
+- Approach: the form sends an `idempotencyKey` made once per attempt and reused on retries; a new key after success or when any value changes. The mock stores key -> booking and returns the saved booking for a repeated key. A ref guard stops same-tick double clicks; Book is disabled and a status region announces "Booking…" while pending.
+- Edge cases: the mock fails a share of requests after saving the booking (`lostResponseShare`), so a retry is real and books once with tickets taken once; the same key with a different payload is rejected (`IDEMPOTENCY_CONFLICT`); failure before the save stores nothing.
+- Libraries: none.
 
 ### P4: My bookings and cancellation
 

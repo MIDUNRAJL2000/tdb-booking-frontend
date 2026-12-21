@@ -20,10 +20,17 @@ const temples: Temple[] = [
 
 const defaultConfig: MockApiConfig =
   import.meta.env.MODE === 'test'
-    ? { failureRate: 0, minDelayMs: 0, maxDelayMs: 0 }
-    : { failureRate: 0.2, minDelayMs: 200, maxDelayMs: 1500 }
+    ? { failureRate: 0, lostResponseShare: 0, minDelayMs: 0, maxDelayMs: 0 }
+    : { failureRate: 0.2, lostResponseShare: 0.5, minDelayMs: 200, maxDelayMs: 1500 }
 
-type Store = { slots: Slot[]; bookings: Booking[]; nextBookingNumber: number }
+type IdempotentEntry = { fingerprint: string; booking: Booking }
+
+type Store = {
+  slots: Slot[]
+  bookings: Booking[]
+  nextBookingNumber: number
+  idempotency: Map<string, IdempotentEntry>
+}
 
 let config: MockApiConfig = { ...defaultConfig }
 let store: Store = seed(new Date())
@@ -54,7 +61,7 @@ function seed(now: Date): Store {
       })
     }
   })
-  return { slots, bookings: [], nextBookingNumber: 1 }
+  return { slots, bookings: [], nextBookingNumber: 1, idempotency: new Map() }
 }
 
 export function configureMockApi(partial: Partial<MockApiConfig>) {
@@ -70,12 +77,23 @@ function wait(ms: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms))
 }
 
+function networkError() {
+  return new ApiError('NETWORK', 'The server could not be reached. Please try again.')
+}
+
 async function simulateNetwork() {
   const { minDelayMs, maxDelayMs, failureRate } = config
   await wait(minDelayMs + Math.random() * (maxDelayMs - minDelayMs))
-  if (Math.random() < failureRate) {
-    throw new ApiError('NETWORK', 'The server could not be reached. Please try again.')
-  }
+  if (Math.random() < failureRate) throw networkError()
+}
+
+function decideFailure() {
+  if (Math.random() >= config.failureRate) return 'none'
+  return Math.random() < config.lostResponseShare ? 'afterCommit' : 'beforeCommit'
+}
+
+function fingerprint({ slotId, name, phone, tickets }: CreateBookingRequest) {
+  return JSON.stringify([slotId, name.trim(), phone.trim(), tickets])
 }
 
 function findSlot(slotId: string): Slot {
@@ -117,7 +135,27 @@ export async function getSlots(templeId: string, date: string): Promise<Slot[]> 
 }
 
 export async function createBooking(request: CreateBookingRequest): Promise<Booking> {
-  await simulateNetwork()
+  const { minDelayMs, maxDelayMs } = config
+  await wait(minDelayMs + Math.random() * (maxDelayMs - minDelayMs))
+  const failure = decideFailure()
+  if (failure === 'beforeCommit') throw networkError()
+  const booking = commitBooking(request)
+  if (failure === 'afterCommit') throw networkError()
+  return booking
+}
+
+function commitBooking(request: CreateBookingRequest): Booking {
+  const { idempotencyKey } = request
+  const existing = store.idempotency.get(idempotencyKey)
+  if (existing) {
+    if (existing.fingerprint !== fingerprint(request)) {
+      throw new ApiError(
+        'IDEMPOTENCY_CONFLICT',
+        'This request key was already used for a different booking.',
+      )
+    }
+    return structuredClone(existing.booking)
+  }
   validateRequest(request)
   const slot = findSlot(request.slotId)
   if (hasStarted(slot.startsAt)) {
@@ -143,6 +181,7 @@ export async function createBooking(request: CreateBookingRequest): Promise<Book
   }
   store.nextBookingNumber += 1
   store.bookings.push(booking)
+  store.idempotency.set(idempotencyKey, { fingerprint: fingerprint(request), booking })
   return structuredClone(booking)
 }
 
