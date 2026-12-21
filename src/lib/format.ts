@@ -45,6 +45,12 @@ export function addDays(dateKey: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
+const BOOKABLE_DAYS = 7
+
+export function bookableDates(today: string): string[] {
+  return Array.from({ length: BOOKABLE_DAYS }, (_, index) => addDays(today, index))
+}
+
 export function hasStarted(startsAt: string, now: Date = new Date()): boolean {
   return new Date(startsAt).getTime() <= now.getTime()
 }

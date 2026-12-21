@@ -1,13 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Temple } from '../../api/types'
-import { addDays, todayIst } from '../../lib/format'
-
-const BOOKABLE_DAYS = 7
-
-function bookableDates(today: string) {
-  return Array.from({ length: BOOKABLE_DAYS }, (_, index) => addDays(today, index))
-}
+import { bookableDates, todayIst } from '../../lib/format'
 
 function resolveTempleId(temples: Temple[] | undefined, requested: string | null) {
   if (!temples) return undefined
