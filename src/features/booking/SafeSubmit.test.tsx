@@ -28,7 +28,7 @@ async function openFilledForm() {
   return view
 }
 
-describe('Safe booking submit', { timeout: 15000 }, () => {
+describe('Safe booking submit', () => {
   it('creates one booking when Book is clicked twice in the same tick', async () => {
     await openFilledForm()
     const book = screen.getByRole('button', { name: 'Book' })
