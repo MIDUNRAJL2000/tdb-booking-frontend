@@ -24,7 +24,10 @@ export function BookingList({ phone }: { phone: string }) {
         title={t.noBookingsTitle}
         message={t.noBookingsMessage}
         action={
-          <Link to="/" className="inline-flex min-h-touch items-center font-semibold text-primary underline">
+          <Link
+            to="/"
+            className="inline-flex min-h-touch items-center font-semibold text-primary underline"
+          >
             {t.navBook}
           </Link>
         }

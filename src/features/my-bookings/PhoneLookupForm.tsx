@@ -26,7 +26,11 @@ export function PhoneLookupForm({ initialPhone, onLookup }: PhoneLookupFormProps
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+    >
       <div className="flex-1">
         <Field label={t.phoneLabel} error={error}>
           {(props) => (
