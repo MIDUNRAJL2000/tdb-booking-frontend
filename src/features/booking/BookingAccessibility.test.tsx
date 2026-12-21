@@ -66,9 +66,8 @@ describe('Booking accessibility', () => {
     const { user } = await renderApp()
     configureMockApi({ failureRate: 1 })
     await bookWithKeyboard(user)
-    expect(await screen.findByText(/Could not complete the booking/)).toHaveAttribute(
-      'role',
-      'alert',
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /^Could not complete the booking\.$/,
     )
   })
 

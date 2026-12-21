@@ -86,7 +86,7 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
       </Field>
       {createBooking.isError && (
         <p role="alert" className="font-medium text-danger">
-          {t.bookingError} {createBooking.error.message}
+          {t.bookingError}
         </p>
       )}
       <Button type="submit" pending={createBooking.isPending} disabled={unavailable}>
