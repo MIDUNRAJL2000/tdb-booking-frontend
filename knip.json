@@ -1,7 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/main.tsx"],
-  "project": ["src/**/*.{ts,tsx,css}"],
-  "ignoreExportsUsedInFile": true,
-  "ignoreDependencies": ["react-hook-form", "@hookform/resolvers"]
+  "entry": [
+    "src/main.tsx"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,css}"
+  ],
+  "ignoreExportsUsedInFile": true
 }
