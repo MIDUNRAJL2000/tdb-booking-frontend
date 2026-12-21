@@ -37,6 +37,7 @@ export const en = {
     NOT_FOUND: 'This slot or temple no longer exists.',
     ALREADY_CANCELLED: 'This booking is already cancelled.',
     VALIDATION: 'Check the details you entered.',
+    IDEMPOTENCY_CONFLICT: 'This request was already used for different details. Please try again.',
   } satisfies Record<ApiErrorCode, string>,
   nameRequired: 'Enter your name (2 to 60 characters).',
   phoneInvalid: 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.',

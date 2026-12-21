@@ -57,15 +57,21 @@ src/
 
 ### P2: Shareable filters
 
-In progress.
+- Approach: `useSelection` reads `?temple=<id>&date=YYYY-MM-DD` with `useSearchParams`. A user change pushes a history entry, so Back restores the previous selection; slots load through the `['slots', templeId, date]` query key, so a late response for an older selection never replaces the current one.
+- Edge cases: an unknown temple falls back to the first temple and a malformed or out-of-range date (outside today to today + 6 in IST) falls back to today, both with replace so history stays clean; missing params are filled in the same way; the selected slot is cleared whenever the selection changes, including on Back.
+- Libraries: none new (react-router was already in use).
 
 ### P3: Safe submit
 
-In progress.
+- Approach: the form sends an `idempotencyKey` made once per attempt and reused on retries; a new key after success or when any value changes. The mock stores key -> booking and returns the saved booking for a repeated key. A ref guard stops same-tick double clicks; Book is disabled and a status region announces "Booking…" while pending.
+- Edge cases: the mock fails a share of requests after saving the booking (`lostResponseShare`), so a retry is real and books once with tickets taken once; the same key with a different payload is rejected (`IDEMPOTENCY_CONFLICT`); failure before the save stores nothing.
+- Libraries: none.
 
 ### P4: My bookings and cancellation
 
-In progress.
+- Approach: `/my-bookings?phone=` keeps the number in the URL, so a refresh keeps the list. `useBookings` queries by phone; `useCancelBooking` sets the booking to cancelled with `setQueryData` before the call and restores the snapshot on failure.
+- Edge cases: phone uses the shared `phoneSchema`; started bookings show "Darshan has started; it can no longer be cancelled" and no cancel button; cancelled bookings have no cancel action; the cancel button is pending while the call runs; empty state links to Book; lookup error has Retry; dates and times use `Asia/Kolkata` and tests use fixed UTC timestamps.
+- Libraries: none new (React Query, React Router, zod from setup).
 
 ### P5: Accessibility and Malayalam
 
