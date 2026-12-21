@@ -51,7 +51,9 @@ src/
 
 ### P1: Slot list and booking form
 
-In progress.
+- Approach: `useTemples` and `useSlots(templeId, date)` (query key holds both) in `src/api/booking.ts`; the slot list shows IST start times and tickets left; picking a slot opens a react-hook-form + zod form whose ticket maximum is min(remaining, 10). A successful booking invalidates the slots query, so 10 left becomes 7 after booking 3.
+- Edge cases: full and started slots are disabled with the reason; name trimmed (2-60), phone 10 digits starting 6-9; booking errors keep the values; a slot that fills before submit is rejected by the API, the error is shown and slots refetch; changing the date or temple clears the selected slot; skeleton, empty and error-with-Retry states for temples and slots.
+- Libraries: react-hook-form and @hookform/resolvers for the form with the shared zod rules.
 
 ### P2: Shareable filters
 
