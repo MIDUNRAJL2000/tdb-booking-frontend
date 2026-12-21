@@ -84,6 +84,21 @@ describe('shareable temple and date filters', () => {
     )
   })
 
+  it('keeps other query params when correcting the selection', async () => {
+    await renderAt('/?ref=share&temple=nowhere')
+    await waitFor(() =>
+      expect(currentUrl()).toHaveTextContent('?ref=share&temple=sabarimala&date=2026-12-21'),
+    )
+  })
+
+  it('keeps other query params when the selection changes', async () => {
+    const { user } = await renderAt('/?ref=share&temple=sabarimala&date=2026-12-21')
+    await user.selectOptions(screen.getByLabelText('Temple'), 'guruvayur')
+    await waitFor(() =>
+      expect(currentUrl()).toHaveTextContent('?ref=share&temple=guruvayur&date=2026-12-21'),
+    )
+  })
+
   it('restores the previous selection on browser back', async () => {
     const { user } = await renderAt('/?temple=sabarimala&date=2026-12-21')
     await user.selectOptions(screen.getByLabelText('Temple'), 'guruvayur')

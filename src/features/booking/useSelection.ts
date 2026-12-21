@@ -8,6 +8,13 @@ function resolveTempleId(temples: Temple[] | undefined, requested: string | null
   return temples.find((temple) => temple.id === requested)?.id ?? temples[0]?.id
 }
 
+function withSelection(prev: URLSearchParams, templeId: string, date: string) {
+  const next = new URLSearchParams(prev)
+  next.set('temple', templeId)
+  next.set('date', date)
+  return next
+}
+
 export function useSelection(temples: Temple[] | undefined) {
   const [params, setParams] = useSearchParams()
   const requestedTemple = params.get('temple')
@@ -19,12 +26,12 @@ export function useSelection(temples: Temple[] | undefined) {
   useEffect(() => {
     if (!templeId) return
     if (templeId === requestedTemple && date === requestedDate) return
-    setParams({ temple: templeId, date }, { replace: true })
+    setParams((prev) => withSelection(prev, templeId, date), { replace: true })
   }, [templeId, date, requestedTemple, requestedDate, setParams])
 
   const select = useCallback(
     (nextTempleId: string, nextDate: string) => {
-      setParams({ temple: nextTempleId, date: nextDate })
+      setParams((prev) => withSelection(prev, nextTempleId, nextDate))
     },
     [setParams],
   )
