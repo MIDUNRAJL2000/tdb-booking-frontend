@@ -1,3 +1,5 @@
+import type { ApiErrorCode } from '../api/types'
+
 export const en = {
   appTitle: 'Darshan Booking',
   appTagline: 'Book darshan tickets at temples across the state',
@@ -27,6 +29,16 @@ export const en = {
   templesError: 'Could not load temples.',
   slotsError: 'Could not load slots.',
   bookingError: 'Could not complete the booking.',
+  apiErrors: {
+    NETWORK: 'The server could not be reached. Please try again.',
+    SLOT_FULL: 'This slot is full.',
+    SLOT_STARTED: 'This darshan slot has already started.',
+    NOT_ENOUGH_TICKETS: 'Not enough tickets are left in this slot.',
+    NOT_FOUND: 'This slot or temple no longer exists.',
+    ALREADY_CANCELLED: 'This booking is already cancelled.',
+    VALIDATION: 'Check the details you entered.',
+    IDEMPOTENCY_CONFLICT: 'This request was already used for different details. Please try again.',
+  } satisfies Record<ApiErrorCode, string>,
   nameRequired: 'Enter your name (2 to 60 characters).',
   phoneInvalid: 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.',
   ticketsInvalid: (max: number) => `Choose between 1 and ${max} tickets.`,

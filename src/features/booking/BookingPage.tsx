@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSlots, useTemples } from '../../api/booking'
 import type { Booking } from '../../api/types'
 import { Card } from '../../components/Card'
@@ -25,6 +25,11 @@ export function BookingPage() {
     setBooking(undefined)
   }
   const selectedSlot = slots.data?.find((slot) => slot.id === selectedSlotId)
+  const successHeading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (booking) successHeading.current?.focus()
+  }, [booking])
 
   function selectSlot(slotId: string) {
     setSelectedSlotId(slotId)
@@ -58,7 +63,12 @@ export function BookingPage() {
           aria-labelledby="booking-success"
           className="block rounded-card border border-success bg-surface p-5 shadow-card"
         >
-          <h2 id="booking-success" className="text-xl font-bold text-success">
+          <h2
+            id="booking-success"
+            ref={successHeading}
+            tabIndex={-1}
+            className="text-xl font-bold text-success"
+          >
             {t.bookingSuccessTitle}
           </h2>
           <p>{t.bookingSuccessMessage(booking.id)}</p>

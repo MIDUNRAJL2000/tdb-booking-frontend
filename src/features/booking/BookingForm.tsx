@@ -3,7 +3,7 @@ import { type FormEvent, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useCreateBooking } from '../../api/booking'
-import type { Booking, Slot } from '../../api/types'
+import { ApiError, type Booking, type Slot } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Field } from '../../components/Field'
 import { useLocale } from '../../i18n/useLocale'
@@ -115,7 +115,8 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
       </Field>
       {createBooking.isError && (
         <p role="alert" className="font-medium text-danger">
-          {t.bookingError} {createBooking.error.message}
+          {t.bookingError}{' '}
+          {createBooking.error instanceof ApiError && t.apiErrors[createBooking.error.code]}
         </p>
       )}
       <output className="sr-only">{createBooking.isPending ? t.booking : ''}</output>
