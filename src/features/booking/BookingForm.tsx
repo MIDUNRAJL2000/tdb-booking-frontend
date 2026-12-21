@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef } from 'react'
+import { type FormEvent, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useCreateBooking } from '../../api/booking'
@@ -42,7 +42,6 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema(maxTickets)),
@@ -52,14 +51,7 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
   const idempotencyKey = useRef<string | null>(null)
   const inFlight = useRef(false)
 
-  useEffect(() => {
-    const subscription = watch(() => {
-      idempotencyKey.current = null
-    })
-    return () => subscription.unsubscribe()
-  }, [watch])
-
-  const submit = handleSubmit((values) => {
+  function book(values: BookingValues) {
     if (inFlight.current) return
     inFlight.current = true
     idempotencyKey.current ??= crypto.randomUUID()
@@ -75,10 +67,21 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
         },
       },
     )
-  })
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    void handleSubmit(book)(event)
+  }
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+    <form
+      noValidate
+      onSubmit={submit}
+      onChange={() => {
+        idempotencyKey.current = null
+      }}
+      className="flex flex-col gap-4"
+    >
       <h3 className="text-lg font-semibold">{formatTime(slot.startsAt, locale)}</h3>
       <Field label={t.nameLabel} error={errors.name && t.nameRequired}>
         {(props) => (
@@ -115,9 +118,7 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
           {t.bookingError} {createBooking.error.message}
         </p>
       )}
-      <p role="status" className="sr-only">
-        {createBooking.isPending ? t.booking : ''}
-      </p>
+      <output className="sr-only">{createBooking.isPending ? t.booking : ''}</output>
       <Button type="submit" pending={createBooking.isPending} disabled={unavailable}>
         {createBooking.isPending ? t.booking : t.bookButton}
       </Button>
