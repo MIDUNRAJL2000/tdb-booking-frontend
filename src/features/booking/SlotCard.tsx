@@ -1,6 +1,7 @@
 import type { Slot } from '../../api/types'
 import { useLocale } from '../../i18n/useLocale'
-import { formatTime, hasStarted } from '../../lib/format'
+import { formatTime } from '../../lib/format'
+import { slotUnavailableReason } from './slotAvailability'
 
 type SlotCardProps = {
   slot: Slot
@@ -29,10 +30,4 @@ export function SlotCard({ slot, selected, onSelect }: SlotCardProps) {
       </button>
     </li>
   )
-}
-
-export function slotUnavailableReason(slot: Slot, startedLabel: string, fullLabel: string) {
-  if (hasStarted(slot.startsAt)) return startedLabel
-  if (slot.remaining === 0) return fullLabel
-  return undefined
 }

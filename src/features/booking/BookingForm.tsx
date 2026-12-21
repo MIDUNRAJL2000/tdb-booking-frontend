@@ -13,7 +13,7 @@ import {
   phoneSchema,
   ticketsSchema,
 } from '../../lib/validation'
-import { slotUnavailableReason } from './SlotCard'
+import { slotUnavailableReason } from './slotAvailability'
 
 type BookingFormProps = {
   slot: Slot
