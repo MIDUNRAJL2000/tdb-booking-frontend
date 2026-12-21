@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSlots, useTemples } from '../../api/booking'
 import type { Booking } from '../../api/types'
 import { Card } from '../../components/Card'
+import { LiveRegion } from '../../components/LiveRegion'
 import { ErrorState } from '../../components/ErrorState'
 import { Skeleton } from '../../components/Skeleton'
 import { useLocale } from '../../i18n/useLocale'
@@ -20,6 +21,11 @@ export function BookingPage() {
   const templeId = chosenTempleId ?? temples.data?.[0]?.id
   const slots = useSlots(templeId, date)
   const selectedSlot = slots.data?.find((slot) => slot.id === selectedSlotId)
+  const successHeading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (booking) successHeading.current?.focus()
+  }, [booking])
 
   function changeSelection(nextTempleId: string, nextDate: string) {
     setChosenTempleId(nextTempleId)
@@ -60,12 +66,20 @@ export function BookingPage() {
           aria-labelledby="booking-success"
           className="block rounded-card border border-success bg-surface p-5 shadow-card"
         >
-          <h2 id="booking-success" className="text-xl font-bold text-success">
+          <h2
+            id="booking-success"
+            ref={successHeading}
+            tabIndex={-1}
+            className="text-xl font-bold text-success"
+          >
             {t.bookingSuccessTitle}
           </h2>
           <p>{t.bookingSuccessMessage(booking.id)}</p>
         </output>
       )}
+      <LiveRegion
+        message={booking ? `${t.bookingSuccessTitle}. ${t.bookingSuccessMessage(booking.id)}` : ''}
+      />
       {templeId && (
         <Card title={t.slotsTitle}>
           <SlotList
