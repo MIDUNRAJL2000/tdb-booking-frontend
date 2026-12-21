@@ -69,7 +69,9 @@ src/
 
 ### P4: My bookings and cancellation
 
-In progress.
+- Approach: `/my-bookings?phone=` keeps the number in the URL, so a refresh keeps the list. `useBookings` queries by phone; `useCancelBooking` sets the booking to cancelled with `setQueryData` before the call and restores the snapshot on failure.
+- Edge cases: phone uses the shared `phoneSchema`; started bookings show "Darshan has started; it can no longer be cancelled" and no cancel button; cancelled bookings have no cancel action; the cancel button is pending while the call runs; empty state links to Book; lookup error has Retry; dates and times use `Asia/Kolkata` and tests use fixed UTC timestamps.
+- Libraries: none new (React Query, React Router, zod from setup).
 
 ### P5: Accessibility and Malayalam
 
