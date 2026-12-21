@@ -56,16 +56,15 @@ export function BookingPage() {
         )}
       </Card>
       {booking && (
-        <section
-          role="status"
+        <output
           aria-labelledby="booking-success"
-          className="rounded-card border border-success bg-surface p-5 shadow-card"
+          className="block rounded-card border border-success bg-surface p-5 shadow-card"
         >
           <h2 id="booking-success" className="text-xl font-bold text-success">
             {t.bookingSuccessTitle}
           </h2>
           <p>{t.bookingSuccessMessage(booking.id)}</p>
-        </section>
+        </output>
       )}
       {templeId && (
         <Card title={t.slotsTitle}>
