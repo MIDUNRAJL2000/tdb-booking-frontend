@@ -44,7 +44,7 @@ describe('BookingPage', () => {
     await renderPage()
     expect(screen.getByLabelText('Temple')).toHaveValue('sabarimala')
     expect(screen.getByLabelText('Date')).toHaveValue('2026-12-21')
-    expect(screen.getByRole('button', { name: /12:00 pm.*10 left/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^12:00 pm, 10 left$/i })).toBeEnabled()
   })
 
   it('limits the date picker to today and the next six days in IST', async () => {
@@ -56,15 +56,15 @@ describe('BookingPage', () => {
   it('shows slots of another temple when the temple changes', async () => {
     const { user } = await renderPage()
     await user.selectOptions(screen.getByLabelText('Temple'), 'guruvayur')
-    expect(await screen.findByRole('button', { name: /12:00 pm.*10 left/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^12:00 pm, 10 left$/i })).toBeInTheDocument()
     expect(screen.getByLabelText('Temple')).toHaveValue('guruvayur')
   })
 
   it('disables full and started slots and shows the reason', async () => {
     await renderPage()
-    expect(screen.getByRole('button', { name: /6:00 am.*Started/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /9:00 am.*Started/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /4:00 pm.*Full/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^6:00 am, Started$/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^9:00 am, Started$/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^4:00 pm, Full$/i })).toBeDisabled()
   })
 
   it('books 3 tickets in a slot with 10 left and then shows 7 left', async () => {
@@ -73,7 +73,7 @@ describe('BookingPage', () => {
     await user.click(screen.getByRole('button', { name: 'Book' }))
     expect(await screen.findByRole('heading', { name: 'Booking confirmed' })).toBeInTheDocument()
     expect(screen.getByText('Your booking ID is BK00001.')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /12:00 pm.*7 left/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^12:00 pm, 7 left$/i })).toBeInTheDocument()
   })
 
   it('shows field messages for an invalid name and phone', async () => {
@@ -112,7 +112,7 @@ describe('BookingPage', () => {
     await fillForm(user, { name: 'Anil Kumar', phone: '9876543210', tickets: '3' })
     await user.click(screen.getByRole('button', { name: 'Book' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('This slot is full.')
-    expect(await screen.findByRole('button', { name: /12:00 pm.*Full/ })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: /^12:00 pm, Full$/i })).toBeDisabled()
   })
 
   it('clears the selected slot when the date changes', async () => {

@@ -25,7 +25,10 @@ export function SlotCard({ slot, selected, onSelect }: SlotCardProps) {
             : 'border-border-strong bg-surface hover:bg-surface-muted'
         }`}
       >
-        <span className="text-lg font-semibold">{formatTime(slot.startsAt, locale)}</span>
+        <span className="text-lg font-semibold">
+          {formatTime(slot.startsAt, locale)}
+          <span className="sr-only">,</span>
+        </span>{' '}
         <span className="font-medium">{unavailableReason ?? t.remaining(slot.remaining)}</span>
       </button>
     </li>
