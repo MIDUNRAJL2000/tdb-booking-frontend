@@ -72,7 +72,9 @@ describe('BookingPage', () => {
     await fillForm(user, { name: 'Anil Kumar', phone: '9876543210', tickets: '3' })
     await user.click(screen.getByRole('button', { name: 'Book' }))
     expect(await screen.findByRole('heading', { name: 'Booking confirmed' })).toBeInTheDocument()
-    expect(screen.getByText('Your booking ID is BK00001.')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Booking confirmed' })).toHaveTextContent(
+      'Your booking ID is BK00001.',
+    )
     expect(await screen.findByRole('button', { name: /^12:00 pm, 7 left$/i })).toBeInTheDocument()
   })
 

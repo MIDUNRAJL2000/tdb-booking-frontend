@@ -57,6 +57,7 @@ export function BookingPage() {
       </Card>
       {booking && (
         <section
+          role="status"
           aria-labelledby="booking-success"
           className="rounded-card border border-success bg-surface p-5 shadow-card"
         >
