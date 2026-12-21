@@ -1,9 +1,9 @@
 import type { Locale } from '../lib/format'
 import { useLocale } from './useLocale'
 
-const options: { value: Locale; label: string; lang: string }[] = [
-  { value: 'en', label: 'English', lang: 'en' },
-  { value: 'ml', label: 'മലയാളം', lang: 'ml' },
+const options: { value: Locale; label: string }[] = [
+  { value: 'en', label: 'English' },
+  { value: 'ml', label: 'മലയാളം' },
 ]
 
 export function LanguageSwitch() {
@@ -15,7 +15,7 @@ export function LanguageSwitch() {
         <button
           key={option.value}
           type="button"
-          lang={option.lang}
+          lang={option.value}
           aria-pressed={locale === option.value}
           onClick={() => setLocale(option.value)}
           className={`min-h-touch min-w-touch rounded-control border px-3 font-semibold ${
