@@ -9,7 +9,13 @@ export type Slot = {
   remaining: number
 }
 
-export type CreateBookingRequest = { slotId: string; name: string; phone: string; tickets: number }
+export type CreateBookingRequest = {
+  slotId: string
+  name: string
+  phone: string
+  tickets: number
+  idempotencyKey?: string
+}
 
 export type BookingStatus = 'confirmed' | 'cancelled'
 
@@ -35,6 +41,7 @@ export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'ALREADY_CANCELLED'
   | 'VALIDATION'
+  | 'IDEMPOTENCY_CONFLICT'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
@@ -46,4 +53,9 @@ export class ApiError extends Error {
   }
 }
 
-export type MockApiConfig = { failureRate: number; minDelayMs: number; maxDelayMs: number }
+export type MockApiConfig = {
+  failureRate: number
+  lostResponseShare: number
+  minDelayMs: number
+  maxDelayMs: number
+}

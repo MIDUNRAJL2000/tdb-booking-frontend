@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useCreateBooking } from '../../api/booking'
@@ -41,15 +42,40 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema(maxTickets)),
     defaultValues: { name: '', phone: '', tickets: 1 },
   })
 
-  const submit = handleSubmit((values) =>
-    createBooking.mutate({ slotId: slot.id, ...values }, { onSuccess: onBooked }),
-  )
+  const idempotencyKey = useRef<string | null>(null)
+  const inFlight = useRef(false)
+
+  useEffect(() => {
+    const subscription = watch(() => {
+      idempotencyKey.current = null
+    })
+    return () => subscription.unsubscribe()
+  }, [watch])
+
+  const submit = handleSubmit((values) => {
+    if (inFlight.current) return
+    inFlight.current = true
+    idempotencyKey.current ??= crypto.randomUUID()
+    createBooking.mutate(
+      { slotId: slot.id, ...values, idempotencyKey: idempotencyKey.current },
+      {
+        onSuccess: (booking) => {
+          idempotencyKey.current = null
+          onBooked(booking)
+        },
+        onSettled: () => {
+          inFlight.current = false
+        },
+      },
+    )
+  })
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
@@ -89,6 +115,9 @@ export function BookingForm({ slot, onBooked }: BookingFormProps) {
           {t.bookingError} {createBooking.error.message}
         </p>
       )}
+      <p role="status" className="sr-only">
+        {createBooking.isPending ? t.booking : ''}
+      </p>
       <Button type="submit" pending={createBooking.isPending} disabled={unavailable}>
         {createBooking.isPending ? t.booking : t.bookButton}
       </Button>
