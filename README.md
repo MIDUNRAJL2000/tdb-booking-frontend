@@ -69,7 +69,9 @@ In progress.
 
 ### P5: Accessibility and Malayalam
 
-In progress.
+- Approach: `src/i18n/ml.ts` is typed as `Messages`, so every English key must have a Malayalam string; `LanguageSwitch` is a labelled button group in the header; `LocaleProvider` stores the choice in localStorage and sets `<html lang>`; dates and times use `en-IN` / `ml-IN` in IST. After a booking, focus moves to the success heading (tabIndex -1) and a polite live region reads the booking ID; booking errors are a `role="alert"`.
+- Edge cases: slot button names read "12:00 pm, 10 left" instead of running together; field errors use `aria-describedby` and `aria-invalid`; 44 px targets and a visible focus ring on the switch.
+- Libraries: none.
 
 ## Pull requests
 
