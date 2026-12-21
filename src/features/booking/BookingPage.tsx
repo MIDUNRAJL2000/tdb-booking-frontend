@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useSlots, useTemples } from '../../api/booking'
 import type { Booking } from '../../api/types'
 import { Card } from '../../components/Card'
-import { LiveRegion } from '../../components/LiveRegion'
 import { ErrorState } from '../../components/ErrorState'
 import { Skeleton } from '../../components/Skeleton'
 import { useLocale } from '../../i18n/useLocale'
@@ -77,9 +76,6 @@ export function BookingPage() {
           <p>{t.bookingSuccessMessage(booking.id)}</p>
         </output>
       )}
-      <LiveRegion
-        message={booking ? `${t.bookingSuccessTitle}. ${t.bookingSuccessMessage(booking.id)}` : ''}
-      />
       {templeId && (
         <Card title={t.slotsTitle}>
           <SlotList

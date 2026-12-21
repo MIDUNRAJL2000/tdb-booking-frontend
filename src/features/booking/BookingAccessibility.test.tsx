@@ -57,9 +57,9 @@ describe('Booking accessibility', () => {
     await bookWithKeyboard(user)
     const heading = await screen.findByRole('heading', { name: 'Booking confirmed' })
     expect(heading).toHaveFocus()
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Booking confirmed. Your booking ID is BK00001.',
-    )
+    const status = screen.getByRole('status')
+    expect(status).toContainElement(heading)
+    expect(status).toHaveTextContent('Your booking ID is BK00001.')
   })
 
   it('announces a booking error in an alert', async () => {
