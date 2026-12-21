@@ -103,6 +103,34 @@ describe('MyBookingsPage', () => {
     expect(trigger).toHaveFocus()
   })
 
+  it('rolls back only the failed booking when two cancels overlap', async () => {
+    const second = booking({ id: 'BK00002' })
+    let serverSecondStatus: Booking['status'] = 'confirmed'
+    vi.spyOn(mockApi, 'getBookings').mockImplementation(() =>
+      Promise.resolve([booking(), { ...second, status: serverSecondStatus }]),
+    )
+    let rejectFirst: (error: Error) => void = () => {}
+    vi.spyOn(mockApi, 'cancelBooking').mockImplementation((id) => {
+      if (id === 'BK00001') {
+        return new Promise((_resolve, reject) => {
+          rejectFirst = reject
+        })
+      }
+      serverSecondStatus = 'cancelled'
+      return Promise.resolve({ ...second, status: 'cancelled' })
+    })
+    const { user } = renderPage()
+    const [firstCancel] = await screen.findAllByRole('button', { name: 'Cancel booking' })
+    await user.click(firstCancel!)
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel booking' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel' }))
+    rejectFirst(new ApiError('NETWORK', 'down'))
+    const items = screen.getAllByRole('listitem')
+    expect(await within(items[0]!).findByText('Confirmed')).toBeInTheDocument()
+    expect(within(items[1]!).getByText('Cancelled')).toBeInTheDocument()
+  })
+
   it('restores the booking and shows an error when cancel fails', async () => {
     vi.spyOn(mockApi, 'getBookings').mockResolvedValue([booking()])
     vi.spyOn(mockApi, 'cancelBooking').mockRejectedValue(new ApiError('NETWORK', 'down'))

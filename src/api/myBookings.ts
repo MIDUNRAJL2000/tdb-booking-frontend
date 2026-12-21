@@ -19,7 +19,9 @@ export function useCancelBooking(phone: string) {
     mutationFn: (bookingId: string) => cancelBooking(bookingId),
     onMutate: async (bookingId) => {
       await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData<Booking[]>(key)
+      const previous = queryClient
+        .getQueryData<Booking[]>(key)
+        ?.find((booking) => booking.id === bookingId)
       queryClient.setQueryData<Booking[]>(key, (bookings) =>
         bookings?.map((booking) =>
           booking.id === bookingId ? { ...booking, status: 'cancelled' } : booking,
@@ -27,9 +29,17 @@ export function useCancelBooking(phone: string) {
       )
       return { previous }
     },
-    onError: (_error, _bookingId, context) => {
-      queryClient.setQueryData(key, context?.previous)
+    onError: (_error, bookingId, context) => {
+      const previous = context?.previous
+      if (!previous) return
+      queryClient.setQueryData<Booking[]>(key, (bookings) =>
+        bookings?.map((booking) => (booking.id === bookingId ? previous : booking)),
+      )
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['slots'] }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: key }),
+        queryClient.invalidateQueries({ queryKey: ['slots'] }),
+      ]),
   })
 }
