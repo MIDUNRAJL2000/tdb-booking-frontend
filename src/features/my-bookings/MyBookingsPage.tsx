@@ -17,7 +17,7 @@ export function MyBookingsPage() {
           initialPhone={rawPhone}
           onLookup={(next) => setSearchParams({ phone: next })}
         />
-        {phone && <BookingList phone={phone} />}
+        {phone && <BookingList key={phone} phone={phone} />}
       </div>
     </Card>
   )
