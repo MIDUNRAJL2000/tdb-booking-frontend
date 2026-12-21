@@ -81,7 +81,11 @@ src/
 
 ## Pull requests
 
-Links are added as each problem is merged.
+- [P1: Add slot list and booking form](https://github.com/MIDUNRAJL2000/tdb-booking-frontend/pull/7)
+- [P2: Keep temple and date in the URL](https://github.com/MIDUNRAJL2000/tdb-booking-frontend/pull/8)
+- [P3: Prevent duplicate bookings on retry and double tap](https://github.com/MIDUNRAJL2000/tdb-booking-frontend/pull/9)
+- [P4: Add my bookings with optimistic cancel](https://github.com/MIDUNRAJL2000/tdb-booking-frontend/pull/6)
+- [P5: Add Malayalam language and keyboard accessible booking](https://github.com/MIDUNRAJL2000/tdb-booking-frontend/pull/10)
 
 ## Decisions and trade-offs
 
