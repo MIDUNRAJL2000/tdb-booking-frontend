@@ -51,15 +51,21 @@ src/
 
 ### P1: Slot list and booking form
 
-In progress.
+- Approach: `useTemples` and `useSlots(templeId, date)` (query key holds both) in `src/api/booking.ts`; the slot list shows IST start times and tickets left; picking a slot opens a react-hook-form + zod form whose ticket maximum is min(remaining, 10). A successful booking invalidates the slots query, so 10 left becomes 7 after booking 3.
+- Edge cases: full and started slots are disabled with the reason; name trimmed (2-60), phone 10 digits starting 6-9; booking errors keep the values; a slot that fills before submit is rejected by the API, the error is shown and slots refetch; changing the date or temple clears the selected slot; skeleton, empty and error-with-Retry states for temples and slots.
+- Libraries: react-hook-form and @hookform/resolvers for the form with the shared zod rules.
 
 ### P2: Shareable filters
 
-In progress.
+- Approach: `useSelection` reads `?temple=<id>&date=YYYY-MM-DD` with `useSearchParams`. A user change pushes a history entry, so Back restores the previous selection; slots load through the `['slots', templeId, date]` query key, so a late response for an older selection never replaces the current one.
+- Edge cases: an unknown temple falls back to the first temple and a malformed or out-of-range date (outside today to today + 6 in IST) falls back to today, both with replace so history stays clean; missing params are filled in the same way; the selected slot is cleared whenever the selection changes, including on Back.
+- Libraries: none new (react-router was already in use).
 
 ### P3: Safe submit
 
-In progress.
+- Approach: the form sends an `idempotencyKey` made once per attempt and reused on retries; a new key after success or when any value changes. The mock stores key -> booking and returns the saved booking for a repeated key. A ref guard stops same-tick double clicks; Book is disabled and a status region announces "Booking…" while pending.
+- Edge cases: the mock fails a share of requests after saving the booking (`lostResponseShare`), so a retry is real and books once with tickets taken once; the same key with a different payload is rejected (`IDEMPOTENCY_CONFLICT`); failure before the save stores nothing.
+- Libraries: none.
 
 ### P4: My bookings and cancellation
 

@@ -8,7 +8,7 @@ import { createQueryClient } from '../lib/queryClient'
 
 export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?: string } = {}) {
   const queryClient = createQueryClient()
-  const user = userEvent.setup()
+  const user = userEvent.setup({ delay: null })
   const result = render(
     <QueryClientProvider client={queryClient}>
       <LocaleProvider>

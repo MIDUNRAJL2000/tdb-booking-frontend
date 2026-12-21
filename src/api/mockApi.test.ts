@@ -61,7 +61,7 @@ describe('mockApi', () => {
   it('books tickets and reduces the remaining count', async () => {
     useFixedClock()
     const slot = (await getSlots('guruvayur', today)).find(isOpenWithTen)!
-    const booking = await createBooking({ ...request, slotId: slot.id })
+    const booking = await createBooking({ ...request, slotId: slot.id, idempotencyKey: 'key-1' })
     expect(booking.status).toBe('confirmed')
     const after = (await getSlots('guruvayur', today)).find(
       (candidate) => candidate.id === slot.id,
@@ -77,14 +77,20 @@ describe('mockApi', () => {
       (slot) => slot.remaining === 0 && new Date(slot.startsAt) > NOW,
     )!
     const open = slots.find(isOpenWithTen)!
-    await expect(createBooking({ ...request, slotId: started.id })).rejects.toMatchObject({
+    await expect(
+      createBooking({ ...request, slotId: started.id, idempotencyKey: 'key-1' }),
+    ).rejects.toMatchObject({
       code: 'SLOT_STARTED',
     })
-    await expect(createBooking({ ...request, slotId: full.id })).rejects.toMatchObject({
+    await expect(
+      createBooking({ ...request, slotId: full.id, idempotencyKey: 'key-2' }),
+    ).rejects.toMatchObject({
       code: 'SLOT_FULL',
     })
-    await createBooking({ ...request, slotId: open.id, tickets: 8 })
-    await expect(createBooking({ ...request, slotId: open.id, tickets: 3 })).rejects.toMatchObject({
+    await createBooking({ ...request, slotId: open.id, tickets: 8, idempotencyKey: 'key-3' })
+    await expect(
+      createBooking({ ...request, slotId: open.id, tickets: 3, idempotencyKey: 'key-4' }),
+    ).rejects.toMatchObject({
       code: 'NOT_ENOUGH_TICKETS',
     })
   })
@@ -92,7 +98,7 @@ describe('mockApi', () => {
   it('lists bookings for a phone and cancels them, releasing tickets', async () => {
     useFixedClock()
     const slot = (await getSlots('padmanabhaswamy', today)).find(isOpenWithTen)!
-    const booking = await createBooking({ ...request, slotId: slot.id })
+    const booking = await createBooking({ ...request, slotId: slot.id, idempotencyKey: 'key-1' })
     expect(await getBookings('9876543210')).toHaveLength(1)
     expect(await getBookings('9000000000')).toHaveLength(0)
     const cancelled = await cancelBooking(booking.id)
