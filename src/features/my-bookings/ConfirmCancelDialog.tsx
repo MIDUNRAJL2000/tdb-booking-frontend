@@ -12,19 +12,48 @@ export function ConfirmCancelDialog({ onConfirm, onClose }: ConfirmCancelDialogP
   const titleId = useId()
   const messageId = useId()
   const keepRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
 
   useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     keepRef.current?.focus()
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onCloseRef.current()
+        return
+      }
+      const panel = panelRef.current
+      if (event.key !== 'Tab' || !panel) return
+      const buttons = panel.querySelectorAll<HTMLElement>('button:not([disabled])')
+      const first = buttons[0]
+      const last = buttons[buttons.length - 1]
+      if (!first || !last) return
+      const active = document.activeElement
+      const inside = panel.contains(active)
+      if (event.shiftKey && (active === first || !inside)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !inside)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [onClose])
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      if (trigger?.isConnected) trigger.focus()
+    }
+  }, [])
 
   return (
     <div className="fixed inset-0 z-10 flex items-center justify-center bg-text/40 p-4">
       <div
+        ref={panelRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}

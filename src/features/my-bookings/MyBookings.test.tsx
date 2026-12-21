@@ -84,6 +84,25 @@ describe('MyBookingsPage', () => {
     expect(cancelBooking).not.toHaveBeenCalled()
   })
 
+  it('keeps Tab inside the dialog and returns focus to the trigger on close', async () => {
+    vi.spyOn(mockApi, 'getBookings').mockResolvedValue([booking()])
+    const { user } = renderPage()
+    const trigger = await screen.findByRole('button', { name: 'Cancel booking' })
+    await user.click(trigger)
+    const keep = screen.getByRole('button', { name: 'Keep booking' })
+    const confirm = screen.getByRole('button', { name: 'Yes, cancel' })
+    expect(keep).toHaveFocus()
+    await user.tab()
+    expect(confirm).toHaveFocus()
+    await user.tab()
+    expect(keep).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(confirm).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
   it('restores the booking and shows an error when cancel fails', async () => {
     vi.spyOn(mockApi, 'getBookings').mockResolvedValue([booking()])
     vi.spyOn(mockApi, 'cancelBooking').mockRejectedValue(new ApiError('NETWORK', 'down'))
