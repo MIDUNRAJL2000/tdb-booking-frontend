@@ -127,6 +127,15 @@ describe('BookingPage', () => {
     )
   })
 
+  it('clears the booking confirmation when the temple changes', async () => {
+    const { user } = await openNoonSlot()
+    await fillForm(user, { name: 'Anil Kumar', phone: '9876543210', tickets: '1' })
+    await user.click(screen.getByRole('button', { name: 'Book' }))
+    expect(await screen.findByRole('heading', { name: 'Booking confirmed' })).toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Temple'), 'guruvayur')
+    expect(screen.queryByRole('heading', { name: 'Booking confirmed' })).not.toBeInTheDocument()
+  })
+
   it('shows an error with Retry when slots fail to load', async () => {
     const { user } = await renderPage()
     configureMockApi({ failureRate: 1 })

@@ -25,6 +25,7 @@ export function BookingPage() {
     setChosenTempleId(nextTempleId)
     setDate(nextDate)
     setSelectedSlotId(undefined)
+    setBooking(undefined)
   }
 
   function selectSlot(slotId: string) {
