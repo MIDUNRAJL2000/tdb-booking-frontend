@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  bookableDates,
   formatDate,
   formatDateKey,
   formatTime,
@@ -38,6 +39,13 @@ describe('format', () => {
 
   it('adds days across month and year ends', () => {
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
+  })
+
+  it('lists today and the next six days as bookable', () => {
+    const dates = bookableDates('2026-12-28')
+    expect(dates).toHaveLength(7)
+    expect(dates[0]).toBe('2026-12-28')
+    expect(dates[6]).toBe('2027-01-03')
   })
 
   it('treats a slot as started from its start time onwards', () => {

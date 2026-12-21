@@ -1,7 +1,7 @@
 import type { Temple } from '../../api/types'
 import { Field } from '../../components/Field'
 import { useLocale } from '../../i18n/useLocale'
-import { addDays, todayIst } from '../../lib/format'
+import { bookableDates, todayIst } from '../../lib/format'
 
 type TempleDatePickerProps = {
   temples: Temple[]
@@ -22,7 +22,7 @@ export function TempleDatePicker({
   onDateChange,
 }: TempleDatePickerProps) {
   const { t } = useLocale()
-  const today = todayIst()
+  const dates = bookableDates(todayIst())
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={t.templeLabel}>
@@ -47,8 +47,8 @@ export function TempleDatePicker({
             {...props}
             type="date"
             className={controlClass}
-            min={today}
-            max={addDays(today, 6)}
+            min={dates[0]}
+            max={dates[dates.length - 1]}
             value={date}
             onChange={(event) => event.target.value && onDateChange(event.target.value)}
           />
