@@ -1,0 +1,21 @@
+@theme {
+  --color-background: #faf7f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3ede4;
+  --color-border: #e2d9cc;
+  --color-border-strong: #857a6f;
+  --color-text: #1f1a17;
+  --color-text-muted: #5c534b;
+  --color-primary: #9a3412;
+  --color-primary-hover: #7c2d12;
+  --color-on-primary: #ffffff;
+  --color-danger: #b91c1c;
+  --color-success: #166534;
+  --color-focus: #1d4ed8;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --shadow-card: 0 1px 2px rgb(31 26 23 / 0.06), 0 4px 16px rgb(31 26 23 / 0.06);
+  --font-sans: 'Noto Sans', 'Noto Sans Malayalam', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --spacing-touch: 2.75rem;
+}
