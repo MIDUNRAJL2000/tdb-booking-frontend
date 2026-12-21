@@ -19,7 +19,9 @@ describe('format', () => {
   })
 
   it('formats times in Malayalam', () => {
-    expect(formatTime('2026-12-21T00:30:00Z', 'ml')).not.toBe(formatTime('2026-12-21T00:30:00Z', 'en'))
+    expect(formatTime('2026-12-21T00:30:00Z', 'ml')).not.toBe(
+      formatTime('2026-12-21T00:30:00Z', 'en'),
+    )
   })
 
   it('formats a date key without shifting the day', () => {
