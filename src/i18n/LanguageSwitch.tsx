@@ -9,7 +9,8 @@ const options: { value: Locale; label: string; lang: string }[] = [
 export function LanguageSwitch() {
   const { t, locale, setLocale } = useLocale()
   return (
-    <div role="group" aria-label={t.languageLabel} className="flex gap-1">
+    <fieldset className="m-0 flex gap-1 border-0 p-0">
+      <legend className="sr-only">{t.languageLabel}</legend>
       {options.map((option) => (
         <button
           key={option.value}
@@ -26,6 +27,6 @@ export function LanguageSwitch() {
           {option.label}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 }
